@@ -1,0 +1,73 @@
+name: Build and Release DXVK-Switch
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Determine release version
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 meson ninja-build glslang-tools
+
+      - name: Build dxvk-switch release archive
+        run: |
+          sed 's/-gcc/-gcc-posix/g; s/-g++/-g++-posix/g' build-win32.txt > build-win32-posix.txt
+          sed 's/-gcc/-gcc-posix/g; s/-g++/-g++-posix/g' build-win64.txt > build-win64-posix.txt
+          make release VERSION="${{ steps.meta.outputs.version }}" CROSSFILE_32=build-win32-posix.txt CROSSFILE_64=build-win64-posix.txt
+          ls -lh "releases/dxvk-switch-${{ steps.meta.outputs.version }}.tar.gz"
+          tar -tzf "releases/dxvk-switch-${{ steps.meta.outputs.version }}.tar.gz"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          ARCHIVE="releases/dxvk-switch-${VERSION}.tar.gz"
+          NOTES="DXVK-Switch ${VERSION} — Vulkan 1.1/1.2 DXVK optimized for Nintendo Switch (Tegra X1 GM20B / Mesa NVK / Autorun).
+
+          Highlights:
+          - Single-thread shader & pipeline compiler (preserves 3-core CPU headroom)
+          - Dynamic async shader compilation (dyasync) enabled by default
+          - 1536 MiB memory budget (D3D9 1024 MiB) and 32 MiB device / 8 MiB (32-bit) mappable chunk limits
+          - Low-latency presentation defaults (maxFrameLatency=1, interval=0, tearFree=False)
+          - Maxwell GM20B shader & GPU tuning (lowerSinCos, relaxedBarriers, maxTessFactor=8, samplerAnisotropy=2)"
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ARCHIVE}" --clobber
+          else
+            gh release create "${TAG}" "${ARCHIVE}" \
+              --title "DXVK-Switch ${VERSION}" \
+              --notes "${NOTES}"
+          fi

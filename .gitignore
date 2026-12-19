@@ -1,0 +1,5 @@
+build/
+dist/
+releases/
+build-win32-posix.txt
+build-win64-posix.txt
