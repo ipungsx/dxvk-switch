@@ -519,6 +519,17 @@ namespace dxvk {
       { "d3d9.lenientClear",                "True" },
       { "d3d9.supportDFFormats",            "False" },
     }} },
+    /* Tom Clancy's Rainbow Six: Vegas / Vegas 2 (UE3 D3D9) *
+     * Eliminate per-frame D3DQUERYTYPE_EVENT CPU-GPU stalls,
+     * use fast boolean occlusion queries, and disable extra
+     * NVK hazard/float emulation overhead on Switch.       */
+    { R"(\\R6Vegas2?_Game\.exe$)", {{
+      { "d3d9.asyncEventQueries",           "True"  },
+      { "d3d9.impreciseOcclusionQueries",   "True"  },
+      { "d3d9.floatEmulation",              "False" },
+      { "d3d9.generalHazards",              "False" },
+      { "d3d9.maxFrameLatency",             "3"     },
+    }} },
     /* Gothic 3                                   */
     { R"(\\Gothic(3|3Final| III Forsaken Gods)\.exe$)", {{
       { "d3d9.supportDFFormats",            "False" },

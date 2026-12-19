@@ -189,6 +189,12 @@ namespace dxvk {
 
     /// Enable depth texcoord Z (Dref) scaling (D3D8 quirk)
     int32_t drefScaling;
+
+    /// Return immediately from D3DQUERYTYPE_EVENT queries without stalling CPU on GPU
+    bool asyncEventQueries;
+
+    /// Omit VK_QUERY_CONTROL_PRECISE_BIT on D3DQUERYTYPE_OCCLUSION queries
+    bool impreciseOcclusionQueries;
   };
 
 }

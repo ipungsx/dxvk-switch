@@ -17,13 +17,15 @@ namespace dxvk {
         break;
 
       case D3DQUERYTYPE_EVENT:
-        m_event[0] = dxvkDevice->createGpuEvent();
+        if (!m_parent->GetOptions()->asyncEventQueries)
+          m_event[0] = dxvkDevice->createGpuEvent();
         break;
 
       case D3DQUERYTYPE_OCCLUSION:
         m_query[0] = dxvkDevice->createGpuQuery(
           VK_QUERY_TYPE_OCCLUSION,
-          VK_QUERY_CONTROL_PRECISE_BIT, 0);
+          m_parent->GetOptions()->impreciseOcclusionQueries ? 0u : VK_QUERY_CONTROL_PRECISE_BIT,
+          0);
         break;
 
       case D3DQUERYTYPE_TIMESTAMP:
@@ -98,6 +100,10 @@ namespace dxvk {
 
   HRESULT STDMETHODCALLTYPE D3D9Query::Issue(DWORD dwIssueFlags) {
     // Note: No need to submit to CS if we don't do anything!
+    if (m_queryType == D3DQUERYTYPE_EVENT && m_parent->GetOptions()->asyncEventQueries) {
+      m_state = D3D9_VK_QUERY_CACHED;
+      return D3D_OK;
+    }
 
     if (dwIssueFlags == D3DISSUE_BEGIN) {
       if (QueryBeginnable(m_queryType)) {
@@ -136,6 +142,8 @@ namespace dxvk {
       if (likely(pData && dwSize)) {
         if (m_queryType != D3DQUERYTYPE_EVENT) {
           memcpy(pData, &m_dataCache, dwSize);
+        } else if (dwSize >= sizeof(BOOL)) {
+          *static_cast<BOOL*>(pData) = TRUE;
         } else {
           *static_cast<bool*>(pData) = true;
         }
@@ -176,6 +184,13 @@ namespace dxvk {
       return S_FALSE;
 
     if (m_queryType == D3DQUERYTYPE_EVENT) {
+      if (m_parent->GetOptions()->asyncEventQueries) {
+        if (pData != nullptr && dwSize >= sizeof(BOOL))
+          *static_cast<BOOL*>(pData) = TRUE;
+        m_state = D3D9_VK_QUERY_CACHED;
+        return D3D_OK;
+      }
+
       DxvkGpuEventStatus status = m_event[0]->test();
 
       if (status == DxvkGpuEventStatus::Invalid)

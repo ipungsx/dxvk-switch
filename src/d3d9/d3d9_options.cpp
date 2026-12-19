@@ -98,6 +98,10 @@ namespace dxvk {
     // D3D8 options
     this->drefScaling                   = config.getOption<int32_t>     ("d3d8.scaleDref",                     0);
 
+    // Switch / UE3 query optimizations (per-game or user override)
+    this->asyncEventQueries             = config.getOption<bool>        ("d3d9.asyncEventQueries",             false);
+    this->impreciseOcclusionQueries     = config.getOption<bool>        ("d3d9.impreciseOcclusionQueries",     false);
+
     // Clamp the shader model value between 0 and 3
     this->shaderModel    = dxvk::clamp(this->shaderModel, 0u, 3u);
     // If we are not Nvidia, enable general hazards.
