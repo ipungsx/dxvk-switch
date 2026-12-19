@@ -4,6 +4,7 @@ RELEASES ?= releases
 MESON     ?= meson
 NINJA     ?= ninja
 TAR       ?= tar
+ZIP       ?= zip
 CONTAINER ?= $(shell command -v podman 2>/dev/null || command -v docker 2>/dev/null || echo podman)
 
 ifeq ($(filter grouped-target,$(.FEATURES)),)
@@ -65,7 +66,7 @@ all: $(BUILD_STAMPS)
 x64:     $(OUT)/.built-64
 x32:     $(OUT)/.built-32
 dist:    $(OUT)/.dist
-release: $(RELEASES)/$(DIST_NAME).tar.gz
+release: $(RELEASES)/$(DIST_NAME).tar.gz $(RELEASES)/$(DIST_NAME).zip
 
 $(OUT) $(RELEASES):
 	@mkdir -p $@
@@ -102,6 +103,10 @@ $(OUT)/.dist: $(BUILD_STAMPS) $(DIST_FILES) | $(OUT)
 $(RELEASES)/$(DIST_NAME).tar.gz: $(OUT)/.dist | $(RELEASES)
 	$(TAR) -czf $@ -C $(DIST_DIR) $(DIST_NAME)
 
+$(RELEASES)/$(DIST_NAME).zip: $(OUT)/.dist | $(RELEASES)
+	rm -f $@
+	cd $(DIST_DIR) && $(ZIP) -rq $(abspath $@) $(DIST_NAME)
+
 release-container:
 	$(CONTAINER) run --rm -v "$(CURDIR):/src:z" -w /src \
 	  --user "$$(id -u):$$(id -g)" \
@@ -116,7 +121,7 @@ help:
 	@echo "make x64                64-bit dlls into $(OUT)/$(ARCHDIR_64)"
 	@echo "make x32                32-bit dlls into $(OUT)/$(ARCHDIR_32)"
 	@echo "make dist               source + build tree in $(DIST_DIR)/"
-	@echo "make release            tarball into $(RELEASES)/ (host toolchain)"
+	@echo "make release            tarball and zip into $(RELEASES)/ (host toolchain)"
 	@echo "make release-container  the same, built inside $(CONTAINER_BASE)"
 	@echo "make clean"
 	@echo ""

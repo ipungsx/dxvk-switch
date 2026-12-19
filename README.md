@@ -55,7 +55,7 @@ In **Autorun** (`ipungsx/autorunFORK` `v2640-perf-3` or newer):
 
 ### Manual Installation
 
-Download `dxvk-switch-<version>.tar.gz` from [Releases](https://github.com/ipungsx/dxvk-switch/releases) and extract the DLLs from `build/x32/` (for 32-bit games) or `build/x64/` (for 64-bit games) into the target Wine prefix or next to the game executable.
+Download `dxvk-switch-<version>.tar.gz` or `dxvk-switch-<version>.zip` from [Releases](https://github.com/ipungsx/dxvk-switch/releases) and extract the DLLs from `build/x32/` (for 32-bit games) or `build/x64/` (for 64-bit games) into the target Wine prefix or next to the game executable.
 
 ---
 
@@ -65,7 +65,7 @@ Download `dxvk-switch-<version>.tar.gz` from [Releases](https://github.com/ipung
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y mingw-w64 meson ninja-build glslang-tools make
+sudo apt-get install -y mingw-w64 meson ninja-build glslang-tools make zip
 ```
 
 ### Clone & Build
@@ -80,7 +80,7 @@ sed 's/-gcc/-gcc-posix/g; s/-g++/-g++-posix/g' build-win64.txt > build-win64-pos
 make release CROSSFILE_32=build-win32-posix.txt CROSSFILE_64=build-win64-posix.txt
 ```
 
-The resulting archive is written to `releases/dxvk-switch-<version>.tar.gz` containing stripped `x32` and `x64` DLLs (`ddraw.dll`, `d3d8.dll`, `d3d9.dll`, `d3d10core.dll`, `d3d11.dll`, `dxgi.dll`).
+The resulting archives are written to `releases/dxvk-switch-<version>.tar.gz` and `releases/dxvk-switch-<version>.zip` containing stripped `x32` and `x64` DLLs (`ddraw.dll`, `d3d8.dll`, `d3d9.dll`, `d3d10core.dll`, `d3d11.dll`, `dxgi.dll`).
 
 ---
 

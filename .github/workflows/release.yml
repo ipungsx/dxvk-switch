@@ -38,14 +38,14 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y mingw-w64 meson ninja-build glslang-tools
+          sudo apt-get install -y mingw-w64 meson ninja-build glslang-tools zip
 
-      - name: Build dxvk-switch release archive
+      - name: Build dxvk-switch release archives
         run: |
           sed 's/-gcc/-gcc-posix/g; s/-g++/-g++-posix/g' build-win32.txt > build-win32-posix.txt
           sed 's/-gcc/-gcc-posix/g; s/-g++/-g++-posix/g' build-win64.txt > build-win64-posix.txt
           make release VERSION="${{ steps.meta.outputs.version }}" CROSSFILE_32=build-win32-posix.txt CROSSFILE_64=build-win64-posix.txt
-          ls -lh "releases/dxvk-switch-${{ steps.meta.outputs.version }}.tar.gz"
+          ls -lh "releases/dxvk-switch-${{ steps.meta.outputs.version }}.tar.gz" "releases/dxvk-switch-${{ steps.meta.outputs.version }}.zip"
           tar -tzf "releases/dxvk-switch-${{ steps.meta.outputs.version }}.tar.gz"
 
       - name: Publish GitHub Release
@@ -54,7 +54,8 @@ jobs:
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
           VERSION="${{ steps.meta.outputs.version }}"
-          ARCHIVE="releases/dxvk-switch-${VERSION}.tar.gz"
+          ARCHIVE_TAR="releases/dxvk-switch-${VERSION}.tar.gz"
+          ARCHIVE_ZIP="releases/dxvk-switch-${VERSION}.zip"
           NOTES="DXVK-Switch ${VERSION} — Vulkan 1.1/1.2 DXVK optimized for Nintendo Switch (Tegra X1 GM20B / Mesa NVK / Autorun).
 
           Highlights:
@@ -65,9 +66,9 @@ jobs:
           - Maxwell GM20B shader & GPU tuning (lowerSinCos, relaxedBarriers, maxTessFactor=8, samplerAnisotropy=2)"
 
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "${ARCHIVE}" --clobber
+            gh release upload "${TAG}" "${ARCHIVE_TAR}" "${ARCHIVE_ZIP}" --clobber
           else
-            gh release create "${TAG}" "${ARCHIVE}" \
+            gh release create "${TAG}" "${ARCHIVE_TAR}" "${ARCHIVE_ZIP}" \
               --title "DXVK-Switch ${VERSION}" \
               --notes "${NOTES}"
           fi
