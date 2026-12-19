@@ -44,7 +44,7 @@ namespace dxvk {
       ? this->customVendorId
       : (adapter != nullptr ? adapter->deviceProperties().vendorID : 0);
 
-    this->maxFrameLatency               = config.getOption<int32_t>     ("d3d9.maxFrameLatency",               1);
+    this->maxFrameLatency               = config.getOption<int32_t>     ("d3d9.maxFrameLatency",               0);
     this->maxFrameRate                  = config.getOption<int32_t>     ("dxvk.maxFrameRate",
                                           config.getOption<int32_t>     ("d3d9.maxFrameRate",                  0));
     this->presentInterval               = config.getOption<int32_t>     ("d3d9.presentInterval",               0);

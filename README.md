@@ -28,17 +28,18 @@ All defaults below can still be overridden per game via `dxvk.conf` or the Autor
 
 | Category | Setting / Component | Upstream Sarek Default | DXVK-Switch Default | Rationale for Nintendo Switch |
 | :--- | :--- | :--- | :--- | :--- |
-| **CPU Scheduling** | `dxvk.numCompilerThreads` | `0` (auto / multi-core) | `1` | Switch exposes only 3 application CPU cores; limiting compiler workers prevents starving the game and x86 translator (FEX/Box64). |
-| **Shader Compilation** | `dxvk.numShaderCompilerThreads` | `0` (auto) | `1` | Keeps background async shader compilation from causing CPU contention. |
+| **CPU Scheduling** | `dxvk.numCompilerThreads` | `0` (auto / multi-core) | `2` | Uses 2 compiler workers for fast state-cache warmup while leaving CPU headroom for the game and x86 translator. |
+| **Shader Compilation** | `dxvk.numShaderCompilerThreads` | `0` (auto) | `2` | Doubles background `dyasync` pipeline compilation throughput without saturating all 3 cores. |
 | **Async Shaders** | `dxvk.shaderCompilationMethod` | `"dyasync"` | `"dyasync"` | Eliminates major shader compilation freezes during gameplay. |
 | **Memory Budget** | `dxvk.maxMemoryBudget` | `0` (driver default) | `1536` MiB | Protects against OOM crashes on 4 GB unified RAM shared with Horizon OS, Wine, and translator. |
 | **D3D9 VRAM Cap** | `d3d9.maxAvailableMemory` | `4096` MiB | `1024` MiB | Prevents 32-bit D3D9 titles from exhausting virtual address space or unified memory. |
 | **Allocator Chunks** | `DxvkMemoryAllocator::determineMaxChunkSize` | Up to 128–256 MiB | `32 MiB` device / `8 MiB` (32-bit) or `16 MiB` (64-bit) mappable | Reduces address-space fragmentation in 32-bit processes and keeps memory growth granular. |
-| **Maxwell Shader Math** | `dxvk.lowerSinCos` | `Auto` | `True` | Reduces shader instruction overhead on Maxwell GM20B. |
+| **Unified Memory** | `dxvk.tilerMode` (`preferCachedMemory`) | `Auto` (off on NVK) | `True` | Maps host-visible buffers to `HOST_CACHED` LPDDR4 memory to avoid slow uncached ARM64 CPU writes. |
+| **Maxwell Shader Math** | `dxvk.lowerSinCos` | `Auto` | `False` | Uses native Maxwell GM20B hardware SFU `sin`/`cos` instructions instead of software Taylor emulation. |
 | **D3D9 GPU Tuning** | `d3d9.strictPow`, `d3d9.lenientClear`, `d3d9.invariantPosition`, `d3d9.deferSurfaceCreation`, `d3d9.cachedDynamicBuffers` | Strict / `False` | `strictPow=False`, `lenientClear=True`, `invariantPosition=False`, `deferSurfaceCreation=True`, `cachedDynamicBuffers=True` | Cuts redundant GPU work and improves dynamic vertex/index buffer updates on unified memory. |
 | **D3D11 GPU Tuning** | `d3d11.relaxedBarriers`, `d3d11.maxTessFactor`, `d3d11.invariantPosition`, `d3d11.deferSurfaceCreation` | `False` / `0` / `True` | `relaxedBarriers=True`, `maxTessFactor=8`, `invariantPosition=False`, `deferSurfaceCreation=True` | Caps expensive tessellation and reduces pipeline stall barriers on low-bandwidth (25.6 GB/s) memory. |
 | **Texture Filtering** | `d3d9.samplerAnisotropy`, `d3d11.samplerAnisotropy` | `-1` (game) | `2` | Caps anisotropic filtering overhead on GM20B while retaining crisp ground textures. |
-| **Frame Latency** | `d3d9.maxFrameLatency`, `d3d11.maxFrameLatency`, `presentInterval`, `syncInterval`, `tearFree` | `0` / `-1` / `Auto` | `maxFrameLatency=1`, `interval=0`, `tearFree=False` | Minimizes input lag; display VSync and frame rate limits remain controlled by Autorun. |
+| **CPU/GPU Pipelining** | `d3d9.maxFrameLatency`, `dxgi.maxFrameLatency`, WSI swapchain images, `FlushImplicit` | `0`, 2+ images, `Inc=250us` | `maxFrameLatency=0` (up to 3), `>=3` swapchain images, `Inc=1000us`, `MaxPending=8`, `interval=0`, `tearFree=False` | Eliminates CPU-GPU lockstep bubbles and reduces `vkQueueSubmit` ioctl overhead so CPU and GPU stay saturated in parallel. |
 | **Identification** | Log & HUD banner | `DXVK-Sarek` | `DXVK-Switch` | Clearly identifies active build in logs and `DXVK_HUD=version`. |
 | **Build Fix** | `src/ddraw/d3d_process_vertices.h` | `std::sqrtf` | `sqrtf` | Fixes 32-bit MinGW-w64 POSIX cross-compilation. |
 

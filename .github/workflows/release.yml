@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag (e.g. v1.0.0)"
+        description: "Release tag (e.g. v1.1.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.1.0"
 
 permissions:
   contents: write
@@ -59,11 +59,11 @@ jobs:
           NOTES="DXVK-Switch ${VERSION} — Vulkan 1.1/1.2 DXVK optimized for Nintendo Switch (Tegra X1 GM20B / Mesa NVK / Autorun).
 
           Highlights:
-          - Single-thread shader & pipeline compiler (preserves 3-core CPU headroom)
-          - Dynamic async shader compilation (dyasync) enabled by default
-          - 1536 MiB memory budget (D3D9 1024 MiB) and 32 MiB device / 8 MiB (32-bit) mappable chunk limits
-          - Low-latency presentation defaults (maxFrameLatency=1, interval=0, tearFree=False)
-          - Maxwell GM20B shader & GPU tuning (lowerSinCos, relaxedBarriers, maxTessFactor=8, samplerAnisotropy=2)"
+          - Full CPU-GPU pipelining (removed 1-frame lockstep cap, triple-buffered WSI swapchain >= 3 images, tuned FlushImplicit batching)
+          - Cached unified memory (tilerMode=True) for fast ARM64 CPU buffer writes on Tegra X1 LPDDR4
+          - Native Maxwell GM20B hardware sin/cos (lowerSinCos=False), relaxedBarriers, maxTessFactor=8, samplerAnisotropy=2
+          - Dual shader/pipeline compiler workers (2 threads) with dynamic async shader compilation (dyasync)
+          - 1536 MiB memory budget (D3D9 1024 MiB) and 32 MiB device / 8 MiB (32-bit) mappable chunk limits"
 
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${ARCHIVE_TAR}" "${ARCHIVE_ZIP}" --clobber

@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "vulkan_presenter.h"
 
 #include "../dxvk/dxvk_format.h"
@@ -427,10 +429,10 @@ namespace dxvk::vk {
     const VkSurfaceCapabilitiesKHR& caps,
           VkPresentModeKHR          presentMode,
           uint32_t                  desired) {
-    uint32_t count = caps.minImageCount;
+    uint32_t count = std::max(caps.minImageCount, 3u);
 
     if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)
-      count = caps.minImageCount + 1;
+      count = std::max(count, caps.minImageCount + 1);
 
     if (count < desired)
       count = desired;

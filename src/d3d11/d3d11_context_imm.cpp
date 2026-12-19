@@ -5,8 +5,8 @@
 #include "d3d11_texture.h"
 
 constexpr static uint32_t MinFlushIntervalUs = 750;
-constexpr static uint32_t IncFlushIntervalUs = 250;
-constexpr static uint32_t MaxPendingSubmits  = 6;
+constexpr static uint32_t IncFlushIntervalUs = 1000;
+constexpr static uint32_t MaxPendingSubmits  = 8;
 
 namespace dxvk {
 

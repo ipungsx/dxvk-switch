@@ -100,8 +100,8 @@ namespace dxvk {
     constexpr static uint32_t MaxFrameLatency     = 20;
 
     constexpr static uint32_t MinFlushIntervalUs = 750;
-    constexpr static uint32_t IncFlushIntervalUs = 250;
-    constexpr static uint32_t MaxPendingSubmits = 6;
+    constexpr static uint32_t IncFlushIntervalUs = 1000;
+    constexpr static uint32_t MaxPendingSubmits = 8;
 
     constexpr static uint32_t NullStreamIdx = caps::MaxStreams;
 

@@ -22,7 +22,7 @@ namespace dxvk {
     this->disableMsaa           = config.getOption<bool>("d3d11.disableMsaa", false);
     this->deferSurfaceCreation  = config.getOption<bool>("dxgi.deferSurfaceCreation", true);
     this->numBackBuffers        = config.getOption<int32_t>("dxgi.numBackBuffers", 0);
-    this->maxFrameLatency       = config.getOption<int32_t>("dxgi.maxFrameLatency", 1);
+    this->maxFrameLatency       = config.getOption<int32_t>("dxgi.maxFrameLatency", 0);
     this->maxFrameRate          = config.getOption<int32_t>("dxvk.maxFrameRate",
                                   config.getOption<int32_t>("dxgi.maxFrameRate", 0));
     this->syncInterval          = config.getOption<int32_t>("dxgi.syncInterval", 0);
