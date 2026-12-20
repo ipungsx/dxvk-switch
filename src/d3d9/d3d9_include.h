@@ -11,7 +11,7 @@
 #include <d3d9.h>
 
 //for some reason we need to specify __declspec(dllexport) for MinGW
-#if defined(__WINE__) || !defined(_WIN32)
+#if defined(__WINE__)
 #define DLLEXPORT __attribute__((visibility("default")))
 #else
 #define DLLEXPORT
@@ -36,6 +36,7 @@
 #include "../util/util_flags.h"
 #include "../util/util_likely.h"
 #include "../util/util_math.h"
+#include "../util/util_monitor.h"
 #include "../util/util_string.h"
 
 // Missed definitions in Wine/MinGW.
@@ -76,14 +77,13 @@
 #define D3DPRESENT_FORCEIMMEDIATE              0x00000100L
 #endif
 
-// Missing in some versions of mingw headers
+// MinGW headers are broken. Who'dve guessed?
 #ifndef _MSC_VER
-namespace dxvk {
-  typedef struct _D3DDEVINFO_RESOURCEMANAGER
-  {
-    char dummy;
-  } D3DDEVINFO_RESOURCEMANAGER, * LPD3DDEVINFO_RESOURCEMANAGER;
-}
+typedef struct _D3DDEVINFO_RESOURCEMANAGER
+{
+  char dummy;
+} D3DDEVINFO_RESOURCEMANAGER, * LPD3DDEVINFO_RESOURCEMANAGER;
+
 #ifndef __WINE__
 extern "C" WINUSERAPI WINBOOL WINAPI SetProcessDPIAware(VOID);
 #endif

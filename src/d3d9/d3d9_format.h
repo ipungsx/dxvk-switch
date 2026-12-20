@@ -40,7 +40,6 @@ namespace dxvk {
     X8L8V8U8 = 62,
     Q8W8V8U8 = 63,
     V16U16 = 64,
-    W11V11U10 = 65,
     A2W10V10U10 = 67,
     UYVY = MAKEFOURCC('U', 'Y', 'V', 'Y'),
     R8G8_B8G8 = MAKEFOURCC('R', 'G', 'B', 'G'),
@@ -89,7 +88,6 @@ namespace dxvk {
     GET4 = MAKEFOURCC('G', 'E', 'T', '4'),
     GET1 = MAKEFOURCC('G', 'E', 'T', '1'),
     NVDB = MAKEFOURCC('N', 'V', 'D', 'B'),
-    NVCS = MAKEFOURCC('N', 'V', 'C', 'S'),
     A2M1 = MAKEFOURCC('A', '2', 'M', '1'),
     A2M0 = MAKEFOURCC('A', '2', 'M', '0'),
     ATOC = MAKEFOURCC('A', 'T', 'O', 'C'),
@@ -111,21 +109,16 @@ namespace dxvk {
     // Not supported but exist
     AI44 = MAKEFOURCC('A', 'I', '4', '4'),
     IA44 = MAKEFOURCC('I', 'A', '4', '4'),
-    CENT = MAKEFOURCC('C', 'E', 'N', 'T'),
     R2VB = MAKEFOURCC('R', '2', 'V', 'B'),
     COPM = MAKEFOURCC('C', 'O', 'P', 'M'),
     SSAA = MAKEFOURCC('S', 'S', 'A', 'A'),
-    NVHS = MAKEFOURCC('N', 'V', 'H', 'S'),
-    NVHU = MAKEFOURCC('N', 'V', 'H', 'U'),
+    AL16 = MAKEFOURCC('A', 'L', '1', '6'),
+    R16  = MAKEFOURCC(' ', 'R', '1', '6'),
 
     EXT1 = MAKEFOURCC('E', 'X', 'T', '1'),
     FXT1 = MAKEFOURCC('F', 'X', 'T', '1'),
     GXT1 = MAKEFOURCC('G', 'X', 'T', '1'),
     HXT1 = MAKEFOURCC('H', 'X', 'T', '1'),
-    AL16 = MAKEFOURCC('A', 'L', '1', '6'),
-    AR16 = MAKEFOURCC('A', 'R', '1', '6'),
-    R16  = MAKEFOURCC(' ', 'R', '1', '6'),
-    L16_FOURCC = MAKEFOURCC(' ', 'L', '1', '6'),
   };
 
   inline D3D9Format EnumerateFormat(D3DFORMAT format) {
@@ -141,7 +134,6 @@ namespace dxvk {
     D3D9ConversionFormat_L6V5U5,
     D3D9ConversionFormat_X8L8V8U8,
     D3D9ConversionFormat_A2W10V10U10,
-    D3D9ConversionFormat_W11V11U10,
     D3D9ConversionFormat_NV12,
     D3D9ConversionFormat_YV12,
     D3D9ConversionFormat_Count
@@ -156,7 +148,7 @@ namespace dxvk {
 
   /**
    * \brief Format mapping
-   *
+   * 
    * Maps a D3D9 format to a set of Vulkan formats.
    */
   struct D3D9_VK_FORMAT_MAPPING {
@@ -177,8 +169,6 @@ namespace dxvk {
   };
 
   D3D9_VK_FORMAT_MAPPING ConvertFormatUnfixed(D3D9Format Format);
-
-  class D3D9Adapter;
 
   /**
    * \brief Format table
@@ -214,9 +204,6 @@ namespace dxvk {
     const DxvkFormatInfo* GetUnsupportedFormatInfo(
       D3D9Format            Format) const;
 
-    void RefreshFormatSupport(
-      const D3D9Adapter*          pParent);
-
   private:
 
     bool CheckImageFormatSupport(
@@ -230,7 +217,6 @@ namespace dxvk {
 
     bool m_dfSupport;
     bool m_x4r4g4b4Support;
-    bool m_w11v11u10Support;
     bool m_d32supportFinal;
   };
 

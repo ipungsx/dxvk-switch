@@ -107,10 +107,8 @@ namespace dxvk {
 
     if (dwIssueFlags == D3DISSUE_BEGIN) {
       if (QueryBeginnable(m_queryType)) {
-        if (m_state == D3D9_VK_QUERY_BEGUN && QueryEndable(m_queryType)) {
-          m_resetCtr.fetch_add(1);
+        if (m_state == D3D9_VK_QUERY_BEGUN && QueryEndable(m_queryType))
           m_parent->End(this);
-        }
 
         m_parent->Begin(this);
 
@@ -122,7 +120,7 @@ namespace dxvk {
         if (m_state != D3D9_VK_QUERY_BEGUN && QueryBeginnable(m_queryType))
           m_parent->Begin(this);
 
-        m_resetCtr.fetch_add(1);
+        m_resetCtr.fetch_add(1, std::memory_order_acquire);
 
         m_parent->End(this);
 
@@ -228,10 +226,12 @@ namespace dxvk {
 
       switch (m_queryType) {
         case D3DQUERYTYPE_VCACHE:
-          m_dataCache.VCache.Pattern     = MAKEFOURCC('C', 'A', 'C', 'H');
+          // Don't know what the hell any of this means.
+          // Nor do I care. This just makes games work.
+          m_dataCache.VCache.Pattern     = MAKEFOURCC('H', 'C', 'A', 'C');
           m_dataCache.VCache.OptMethod   = 1;
-          m_dataCache.VCache.CacheSize   = 16;
-          m_dataCache.VCache.MagicNumber = 7;
+          m_dataCache.VCache.CacheSize   = 24;
+          m_dataCache.VCache.MagicNumber = 20;
           break;
 
         case D3DQUERYTYPE_OCCLUSION:
@@ -312,7 +312,7 @@ namespace dxvk {
       default: break;
     }
 
-    m_resetCtr.fetch_sub(1);
+    m_resetCtr.fetch_sub(1, std::memory_order_release);
   }
 
 

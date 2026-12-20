@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag (e.g. v1.1.0)"
+        description: "Release tag (e.g. v2.0.0)"
         required: true
-        default: "v1.1.0"
+        default: "v2.0.0"
 
 permissions:
   contents: write
@@ -20,8 +20,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Determine release version
         id: meta
@@ -56,14 +54,16 @@ jobs:
           VERSION="${{ steps.meta.outputs.version }}"
           ARCHIVE_TAR="releases/dxvk-switch-${VERSION}.tar.gz"
           ARCHIVE_ZIP="releases/dxvk-switch-${VERSION}.zip"
-          NOTES="DXVK-Switch ${VERSION} — Vulkan 1.1/1.2 DXVK optimized for Nintendo Switch (Tegra X1 GM20B / Mesa NVK / Autorun).
+          NOTES="DXVK-Switch ${VERSION} — Official DXVK 1.10.3 + Async Shader Compilation, tuned specifically for Nintendo Switch (Tegra X1 GM20B / Mesa NVK / Autorun).
 
           Highlights:
-          - Full CPU-GPU pipelining (removed 1-frame lockstep cap, triple-buffered WSI swapchain >= 3 images, tuned FlushImplicit batching)
-          - Cached unified memory (tilerMode=True) for fast ARM64 CPU buffer writes on Tegra X1 LPDDR4
-          - Native Maxwell GM20B hardware sin/cos (lowerSinCos=False), relaxedBarriers, maxTessFactor=8, samplerAnisotropy=2
-          - Dual shader/pipeline compiler workers (2 threads) with dynamic async shader compilation (dyasync)
-          - 1536 MiB memory budget (D3D9 1024 MiB) and 32 MiB device / 8 MiB (32-bit) mappable chunk limits"
+          - Rebased directly onto official upstream DXVK v1.10.3 (lean Vulkan 1.1/1.2 pipeline: d3d9, d3d10core, d3d11, dxgi)
+          - Built-in async graphics pipeline compiler (dxvk.enableAsync=True / DXVK_ASYNC, 2 worker threads) to eliminate shader compilation stutters
+          - Full CPU-GPU pipelining (maxFrameLatency=0 up to 3, triple-buffered WSI swapchain >= 3 images, tuned FlushImplicit batching)
+          - Cached unified LPDDR4 memory (dxvk.tilerMode=True, d3d11.cachedDynamicResources=a) for fast ARM64 CPU buffer writes
+          - Switch memory tuning (1536 MiB budget, D3D9 1024 MiB cap, 32 MiB device / 8 MiB 32-bit mappable chunks)
+          - Maxwell GM20B shader & GPU tuning (relaxedBarriers, maxTessFactor=8, samplerAnisotropy=2, lenientClear, strictPow=False)
+          - Per-game D3D9 async event & fast occlusion query profile for Rainbow Six: Vegas / Vegas 2"
 
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${ARCHIVE_TAR}" "${ARCHIVE_ZIP}" --clobber

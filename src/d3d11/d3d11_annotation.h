@@ -37,7 +37,7 @@ namespace dxvk {
 
   private:
 
-    D3D11DeviceContext*  m_container = nullptr;
+    D3D11DeviceContext*  m_container;
 
     // Stack depth for non-finalized BeginEvent calls
     int32_t m_eventDepth;

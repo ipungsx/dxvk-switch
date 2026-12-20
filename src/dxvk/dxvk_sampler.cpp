@@ -74,7 +74,7 @@ namespace dxvk {
     }
 
     if (!device->features().extCustomBorderColor.customBorderColorWithoutFormat) {
-      // Reported once at device creation rather than per sampler
+      Logger::warn("DXVK: Custom border colors not supported");
       return VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
     }
 

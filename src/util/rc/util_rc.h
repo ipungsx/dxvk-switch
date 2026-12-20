@@ -2,8 +2,6 @@
 
 #include <atomic>
 
-#include "../util_likely.h"
-
 namespace dxvk {
   
   /**
@@ -17,7 +15,7 @@ namespace dxvk {
      * \brief Increments reference count
      * \returns New reference count
      */
-    force_inline uint32_t incRef() {
+    uint32_t incRef() {
       return ++m_refCount;
     }
     
@@ -25,7 +23,7 @@ namespace dxvk {
      * \brief Decrements reference count
      * \returns New reference count
      */
-    force_inline uint32_t decRef() {
+    uint32_t decRef() {
       return --m_refCount;
     }
     

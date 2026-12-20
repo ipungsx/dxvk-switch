@@ -1,9 +1,6 @@
 #include "util_shared_res.h"
-#include "log/log.h"
 
-#ifdef _WIN32
-#include <winioctl.h>
-#endif
+#include "winioctl.h"
 
 namespace dxvk {
 

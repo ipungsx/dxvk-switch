@@ -116,9 +116,17 @@ namespace dxvk {
   
   VkDescriptorSetLayout DxvkMetaClearObjects::createDescriptorSetLayout(
           VkDescriptorType        descriptorType) {
-    VkDescriptorSetLayoutBinding bindInfo = { 0, descriptorType, 1, VK_SHADER_STAGE_COMPUTE_BIT };
-
-    VkDescriptorSetLayoutCreateInfo dsetInfo = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO };
+    VkDescriptorSetLayoutBinding bindInfo;
+    bindInfo.binding            = 0;
+    bindInfo.descriptorType     = descriptorType;
+    bindInfo.descriptorCount    = 1;
+    bindInfo.stageFlags         = VK_SHADER_STAGE_COMPUTE_BIT;
+    bindInfo.pImmutableSamplers = nullptr;
+    
+    VkDescriptorSetLayoutCreateInfo dsetInfo;
+    dsetInfo.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    dsetInfo.pNext              = nullptr;
+    dsetInfo.flags              = 0;
     dsetInfo.bindingCount       = 1;
     dsetInfo.pBindings          = &bindInfo;
     
@@ -132,11 +140,17 @@ namespace dxvk {
   
   VkPipelineLayout DxvkMetaClearObjects::createPipelineLayout(
           VkDescriptorSetLayout   dsetLayout) {
-    VkPushConstantRange pushInfo = { VK_SHADER_STAGE_COMPUTE_BIT, 0, uint32_t(sizeof(DxvkMetaClearArgs)) };
-
-    VkPipelineLayoutCreateInfo pipeInfo = { VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
-    pipeInfo.setLayoutCount         = 1;
-    pipeInfo.pSetLayouts            = &dsetLayout;
+    VkPushConstantRange pushInfo;
+    pushInfo.stageFlags         = VK_SHADER_STAGE_COMPUTE_BIT;
+    pushInfo.offset             = 0;
+    pushInfo.size               = sizeof(DxvkMetaClearArgs);
+    
+    VkPipelineLayoutCreateInfo pipeInfo;
+    pipeInfo.sType              = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    pipeInfo.pNext              = nullptr;
+    pipeInfo.flags              = 0;
+    pipeInfo.setLayoutCount     = 1;
+    pipeInfo.pSetLayouts        = &dsetLayout;
     pipeInfo.pushConstantRangeCount = 1;
     pipeInfo.pPushConstantRanges    = &pushInfo;
     
@@ -151,7 +165,10 @@ namespace dxvk {
   VkPipeline DxvkMetaClearObjects::createPipeline(
     const SpirvCodeBuffer&        spirvCode,
           VkPipelineLayout        pipeLayout) {
-    VkShaderModuleCreateInfo shaderInfo = { VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
+    VkShaderModuleCreateInfo shaderInfo;
+    shaderInfo.sType              = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    shaderInfo.pNext              = nullptr;
+    shaderInfo.flags              = 0;
     shaderInfo.codeSize           = spirvCode.size();
     shaderInfo.pCode              = spirvCode.data();
     
@@ -160,15 +177,22 @@ namespace dxvk {
           &shaderInfo, nullptr, &shaderModule) != VK_SUCCESS)
       throw DxvkError("Dxvk: Failed to create meta clear shader module");
     
-    VkPipelineShaderStageCreateInfo stageInfo = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };
+    VkPipelineShaderStageCreateInfo stageInfo;
+    stageInfo.sType               = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stageInfo.pNext               = nullptr;
+    stageInfo.flags               = 0;
     stageInfo.stage               = VK_SHADER_STAGE_COMPUTE_BIT;
     stageInfo.module              = shaderModule;
     stageInfo.pName               = "main";
     stageInfo.pSpecializationInfo = nullptr;
     
-    VkComputePipelineCreateInfo pipeInfo = { VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO };
+    VkComputePipelineCreateInfo pipeInfo;
+    pipeInfo.sType                = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+    pipeInfo.pNext                = nullptr;
+    pipeInfo.flags                = 0;
     pipeInfo.stage                = stageInfo;
     pipeInfo.layout               = pipeLayout;
+    pipeInfo.basePipelineHandle   = VK_NULL_HANDLE;
     pipeInfo.basePipelineIndex    = -1;
     
     VkPipeline result = VK_NULL_HANDLE;

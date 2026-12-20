@@ -81,14 +81,18 @@ namespace dxvk {
     
     DxvkBufferSlice GetBufferSlice(VkDeviceSize offset) const {
       VkDeviceSize size = m_desc.ByteWidth;
-      offset = std::min(offset, size);
-      return DxvkBufferSlice(m_buffer, offset, size - offset);
-    }
 
+      return likely(offset < size)
+        ? DxvkBufferSlice(m_buffer, offset, size - offset)
+        : DxvkBufferSlice();
+    }
+    
     DxvkBufferSlice GetBufferSlice(VkDeviceSize offset, VkDeviceSize length) const {
       VkDeviceSize size = m_desc.ByteWidth;
-      offset = std::min(offset, size);
-      return DxvkBufferSlice(m_buffer, offset, std::min(length, size - offset));
+
+      return likely(offset < size)
+        ? DxvkBufferSlice(m_buffer, offset, std::min(length, size - offset))
+        : DxvkBufferSlice();
     }
 
     DxvkBufferSlice GetSOCounter() {

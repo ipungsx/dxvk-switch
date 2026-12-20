@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "dxvk_options.h"
 
 namespace dxvk {
@@ -8,18 +10,12 @@ namespace dxvk {
     numCompilerThreads    = config.getOption<int32_t> ("dxvk.numCompilerThreads",     2);
     useRawSsbo            = config.getOption<Tristate>("dxvk.useRawSsbo",             Tristate::Auto);
     shrinkNvidiaHvvHeap   = config.getOption<Tristate>("dxvk.shrinkNvidiaHvvHeap",    Tristate::Auto);
+    enableAsync           = config.getOption<bool>    ("dxvk.enableAsync",            true);
+    numAsyncThreads       = config.getOption<int32_t> ("dxvk.numAsyncThreads",        2);
+    preferCachedMemory    = config.getOption<Tristate>("dxvk.tilerMode",              Tristate::True);
+    auto budget           = config.getOption<int32_t> ("dxvk.maxMemoryBudget",        1536);
+    maxMemoryBudget       = VkDeviceSize(std::max(budget, 0)) << 20u;
     hud                   = config.getOption<std::string>("dxvk.hud", "");
-    hideIntegratedGraphics = config.getOption<bool>   ("dxvk.hideIntegratedGraphics", false);
-    deviceFilter          = config.getOption<std::string>("dxvk.deviceFilter",        "");
-    tilerMode             = config.getOption<Tristate>("dxvk.tilerMode",              Tristate::True);
-    zeroMappedMemory      = config.getOption<bool>("dxvk.zeroMappedMemory", false);
-    lowerSinCos           = config.getOption<Tristate>("dxvk.lowerSinCos",            Tristate::False);
-    auto budget = config.getOption<int32_t>("dxvk.maxMemoryBudget", 1536);
-    maxMemoryBudget = VkDeviceSize(std::max(budget, 0)) << 20u;
-    shaderCompilationMethod = config.getOption<std::string>("dxvk.shaderCompilationMethod", "dyasync");
-    framePace        = config.getOption<std::string>("dxvk.framePace", "");
-    lowLatencyOffset  = config.getOption<int32_t>     ("dxvk.lowLatencyOffset", 0);
-    numShaderCompilerThreads = config.getOption<int32_t>("dxvk.numShaderCompilerThreads", 2);
   }
 
 }

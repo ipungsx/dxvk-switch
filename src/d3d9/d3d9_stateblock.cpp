@@ -39,26 +39,22 @@ namespace dxvk {
 
 
   HRESULT STDMETHODCALLTYPE D3D9StateBlock::Capture() {
-    D3D9DeviceLock lock = m_parent->LockDevice();
-
     if (m_captures.flags.test(D3D9CapturedStateFlag::VertexDecl))
       SetVertexDeclaration(m_deviceState->vertexDecl.ptr());
 
-    ApplyOrCapture<D3D9StateFunction::Capture, true>();
+    ApplyOrCapture<D3D9StateFunction::Capture>();
 
     return D3D_OK;
   }
 
 
   HRESULT STDMETHODCALLTYPE D3D9StateBlock::Apply() {
-    D3D9DeviceLock lock = m_parent->LockDevice();
-
     m_applying = true;
 
     if (m_captures.flags.test(D3D9CapturedStateFlag::VertexDecl) && m_state.vertexDecl != nullptr)
       m_parent->SetVertexDeclaration(m_state.vertexDecl.ptr());
 
-    ApplyOrCapture<D3D9StateFunction::Apply, false>();
+    ApplyOrCapture<D3D9StateFunction::Apply>();
     m_applying = false;
 
     return D3D_OK;
@@ -111,20 +107,6 @@ namespace dxvk {
     m_state.vertexBuffers[StreamNumber].vertexBuffer = pStreamData;
 
     m_state.vertexBuffers[StreamNumber].offset = OffsetInBytes;
-    m_state.vertexBuffers[StreamNumber].stride = Stride;
-
-    m_captures.flags.set(D3D9CapturedStateFlag::VertexBuffers);
-    m_captures.vertexBuffers.set(StreamNumber, true);
-    return D3D_OK;
-  }
-
-
-  HRESULT D3D9StateBlock::SetStreamSourceWithoutOffset(
-          UINT                StreamNumber,
-          D3D9VertexBuffer*   pStreamData,
-          UINT                Stride) {
-    m_state.vertexBuffers[StreamNumber].vertexBuffer = pStreamData;
-
     m_state.vertexBuffers[StreamNumber].stride = Stride;
 
     m_captures.flags.set(D3D9CapturedStateFlag::VertexBuffers);
@@ -188,9 +170,6 @@ namespace dxvk {
           DWORD                      Stage,
           D3D9TextureStageStateTypes Type,
           DWORD                      Value) {
-    Stage = std::min(Stage, DWORD(caps::TextureStageCount - 1));
-    Type = std::min(Type, D3D9TextureStageStateTypes(DXVK_TSS_COUNT - 1));
-
     m_state.textureStages[Stage][Type] = Value;
 
     m_captures.flags.set(D3D9CapturedStateFlag::TextureStages);
@@ -546,12 +525,8 @@ namespace dxvk {
       m_captures.flags.set(D3D9CapturedStateFlag::Material);
     }
 
-    if (Type != D3D9StateBlockType::None) {
-      if (m_captures.flags.test(D3D9CapturedStateFlag::VertexDecl))
-        SetVertexDeclaration(m_deviceState->vertexDecl.ptr());
-
-      ApplyOrCapture<D3D9StateFunction::Capture, false>();
-    }
+    if (Type != D3D9StateBlockType::None)
+      this->Capture();
   }
 
 }

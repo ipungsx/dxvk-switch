@@ -20,9 +20,7 @@ namespace dxvk::env {
     result.resize(MAX_PATH + 1);
 
     DWORD len = ::GetEnvironmentVariableW(str::tows(name).c_str(), result.data(), MAX_PATH);
-    if (!len || len >= MAX_PATH)
-      return "";
-    result.resize(len + 1);
+    result.resize(len);
 
     return str::fromws(result.data());
 #else
@@ -117,7 +115,7 @@ namespace dxvk::env {
     str::tows(path.c_str(), widePath);
     return !!CreateDirectoryW(widePath, nullptr);
 #else
-    return std::filesystem::is_directory(path) || std::filesystem::create_directories(path);
+    return std::filesystem::create_directories(path);
 #endif
   }
   

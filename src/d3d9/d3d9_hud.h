@@ -6,7 +6,7 @@
 namespace dxvk::hud {
 
   /**
-   * \brief HUD item to display sampler count
+   * \brief HUD item to display DXVK version
    */
   class HudSamplerCount : public HudItem {
 

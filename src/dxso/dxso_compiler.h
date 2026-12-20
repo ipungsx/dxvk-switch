@@ -106,8 +106,6 @@ namespace dxvk {
     uint32_t typeId = 0;
 
     uint32_t imageTypeId = 0;
-
-    uint32_t boundConst = 0;
   };
 
   enum DxsoSamplerType : uint32_t {
@@ -269,13 +267,12 @@ namespace dxvk {
 
     DxsoShaderMetaInfo         m_meta;
     DxsoDefinedConstants       m_constants;
-    uint32_t                   m_maxDefinedConstant = 0u;
+    uint32_t                   m_maxDefinedConstant;
 
     SpirvModule                m_module;
 
     uint32_t                   m_boolSpecConstant;
     uint32_t                   m_depthSpecConstant;
-    uint32_t                   m_drefClampSpecConstant;
 
     ///////////////////////////////////////////////////////
     // Resource slot description for the shader. This will
@@ -285,7 +282,9 @@ namespace dxvk {
     ////////////////////////////////////////////////
     // Temporary r# vector registers with immediate
     // indexing, and x# vector array registers.
-    std::vector<DxsoRegisterPointer> m_rRegs;
+    std::array<
+      DxsoRegisterPointer,
+      DxsoMaxTempRegs> m_rRegs;
 
     ////////////////////////////////////////////////
     // Predicate registers
@@ -631,12 +630,6 @@ namespace dxvk {
       return this->emitRegisterLoad(lookup, writeMask);
     }
 
-    std::array<uint32_t, 2> emitBem(
-      const DxsoInstructionContext& ctx,
-      const DxsoRegisterValue& src0,
-      const DxsoRegisterValue& src1
-    );
-
     Rc<DxvkShader> compileShader();
 
     ///////////////////////////////
@@ -682,6 +675,7 @@ namespace dxvk {
     void emitTextureDepth(const DxsoInstructionContext& ctx);
 
     uint32_t emitSample(
+            bool                    projected,
             uint32_t                resultType,
             DxsoSamplerInfo&        samplerInfo,
             DxsoRegisterValue       coordinates,

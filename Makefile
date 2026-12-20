@@ -53,7 +53,6 @@ DIST_FILES := meson.build meson_options.txt version.h.in RELEASE \
               build-win32.txt build-win64.txt dxvk.conf \
               Makefile LICENSE README.md
 DIST_TREES := src include .github
-SUBMODULES := include/vulkan include/spirv
 
 NO_SUDO = @test -z "$$SUDO_USER" || { echo "error: do not build with sudo — run 'make' as your user"; exit 1; }
 
@@ -96,7 +95,6 @@ $(OUT)/.dist: $(BUILD_STAMPS) $(DIST_FILES) | $(OUT)
 	mkdir -p $(DIST)/build
 	$(foreach f,$(DIST_FILES),install -Dm644 $(f) $(DIST)/$(f) &&) :
 	cp -r $(DIST_TREES) $(DIST)/
-	rm -rf $(foreach s,$(SUBMODULES),$(DIST)/$(s))
 	$(foreach a,$(ARCHES),cp -r $(OUT)/$(ARCHDIR_$(a)) $(DIST)/build/ &&) :
 	@touch $@
 

@@ -2,79 +2,74 @@
 
 #include <atomic>
 #include <condition_variable>
-#include <deque>
 #include <mutex>
+#include <queue>
 #include <vector>
 
 #include "../util/thread.h"
 
 #include "dxvk_include.h"
+#include "dxvk_graphics_state.h"
 
 namespace dxvk {
 
   class DxvkDevice;
   class DxvkGraphicsPipeline;
-  struct DxvkGraphicsPipelineStateInfo;
   class DxvkRenderPass;
 
-  enum class DxvkPipelinePriority : uint32_t {
-    Background = 0,
-    Live       = 1,
-  };
-
-  struct DxvkPipelineEntry {
-    DxvkGraphicsPipeline*         pipeline;
-    DxvkGraphicsPipelineStateInfo state;
-    const DxvkRenderPass*         renderPass;
-    DxvkPipelinePriority          priority;
-  };
-
-  class DxvkPipelineCompiler : public RcObject {
+  /**
+   * \brief Asynchronous graphics pipeline compiler
+   *
+   * Compiles graphics pipelines on background worker threads
+   * to prevent shader compilation stutters during gameplay.
+   */
+  class DxvkPipeCompiler : public RcObject {
 
   public:
 
-    explicit DxvkPipelineCompiler(const DxvkDevice* device);
+    DxvkPipeCompiler(const DxvkDevice* device);
+    ~DxvkPipeCompiler();
 
-    ~DxvkPipelineCompiler();
+    /**
+     * \brief Queues a graphics pipeline for asynchronous compilation
+     *
+     * \param [in] pipeline The graphics pipeline object
+     * \param [in] state Pipeline state info
+     * \param [in] renderPass Render pass instance
+     */
+    void queueCompilation(
+            DxvkGraphicsPipeline*           pipeline,
+      const DxvkGraphicsPipelineStateInfo&  state,
+      const DxvkRenderPass*                 renderPass);
 
-    bool queueCompilation(
-            DxvkGraphicsPipeline*          pipeline,
-      const DxvkGraphicsPipelineStateInfo& state,
-      const DxvkRenderPass*                renderPass,
-            DxvkPipelinePriority           priority);
+    /**
+     * \brief Checks whether any async compilation is active or queued
+     * \returns \c true if workers are busy
+     */
+    bool isCompiling() const {
+      return m_active.load(std::memory_order_acquire) > 0;
+    }
+
+    /**
+     * \brief Stops all background compiler worker threads
+     */
+    void stop();
 
   private:
 
-    std::mutex                    m_mutex;
-    std::condition_variable       m_cond;
-    bool                          m_stop = false;
+    struct PipelineEntry {
+      DxvkGraphicsPipeline*         pipeline;
+      DxvkGraphicsPipelineStateInfo state;
+      const DxvkRenderPass*         renderPass;
+    };
 
-    std::deque<DxvkPipelineEntry> m_liveQueue;
-    std::deque<DxvkPipelineEntry> m_backgroundQueue;
+    std::atomic<bool>         m_compilerStop = { false };
+    std::atomic<uint32_t>     m_active       = { 0u };
 
-    std::atomic<uint32_t>         m_pickCounter = { 0 };
-
-    std::vector<dxvk::thread>     m_workers;
-
-    void spawnWorkers(uint32_t count);
-
-    void requestStop();
-
-    void joinAll();
-
-    std::deque<DxvkPipelineEntry>& laneFor(DxvkPipelinePriority priority);
-
-    bool pushEntry(DxvkPipelineEntry&& entry);
-
-    void notifyIfPushed(bool pushed);
-
-    bool takeEntry(DxvkPipelineEntry& entry, bool preferBackground);
-
-    bool waitForWork(DxvkPipelineEntry& entry);
-
-    void compileAndCache(const DxvkPipelineEntry& entry);
-
-    void processEntry(const DxvkPipelineEntry& entry);
+    dxvk::mutex               m_compilerLock;
+    dxvk::condition_variable  m_compilerCond;
+    std::queue<PipelineEntry> m_compilerQueue;
+    std::vector<dxvk::thread> m_compilerThreads;
 
     void runCompilerThread();
 
