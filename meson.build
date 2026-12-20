@@ -50,6 +50,9 @@ if cpu_family == 'x86'
 endif
 
 add_project_arguments(cpp.get_supported_arguments(compiler_args), language: 'cpp')
+if not dxvk_is_msvc
+  add_project_arguments(['-include', 'cstdint'], language: 'cpp')
+endif
 add_project_arguments(cc.get_supported_arguments(compiler_args), language: 'c')
 add_project_link_arguments(cpp.get_supported_link_arguments(link_args), language: 'cpp')
 add_project_link_arguments(cc.get_supported_link_arguments(link_args), language: 'c')
